@@ -1,0 +1,55 @@
+<script>
+    function redirigirALookerStudio() {
+        // *** 1. Configuración de Credenciales y Hoja ***
+        const ID_HOJA = '14UUym-EPBfsYgUCUsybzUkSy45iwKViqAtCMF5mGmY8'; 
+        const API_KEY = 'AIzaSyBjGxfrtz5WnmfguwNVkHBNdwF0uy9J8j8'; 
+        const RANGO_DATOS = 'Hoja1!A:B'; // Lee la columna A (ID) y B (URL)
+
+        // Obtiene el ID del usuario de la URL (ej: ?user_id=123)
+        const parametros = new URLSearchParams(window.location.search);
+        const idUsuario = parametros.get('tigre811'); 
+
+        if (!idUsuario) {
+            alert("Error: Falta el ID de usuario en la URL.");
+            return;
+        }
+
+        // *** 2. Llama a la API de Google Sheets ***
+        const URL_API = `https://sheets.googleapis.com/v4/spreadsheets/${ID_HOJA}/values/${RANGO_DATOS}?key=${API_KEY}`;
+
+        fetch(URL_API)
+            .then(response => {
+                if (!response.ok) throw new Error("Error al cargar datos.");
+                return response.json();
+            })
+            .then(data => {
+                const filas = data.values;
+                let urlFinal = null;
+
+                // *** 3. Busca el Enlace del Usuario en la Hoja ***
+                if (filas && filas.length > 0) {
+                    // Itera sobre cada fila (ej: ['cliente_001', 'URL_Looker_1'])
+                    for (const [id, url] of filas) {
+                        if (id === idUsuario) {
+                            urlFinal = url;
+                            break;
+                        }
+                    }
+                }
+
+                // *** 4. Redirige o Muestra Error ***
+                if (urlFinal) {
+                    window.open(urlFinal, '_blank');
+                } else {
+                    alert(`El ID de usuario '${idUsuario}' no fue encontrado.`);
+                }
+            })
+            .catch(error => {
+                console.error("Error de conexión:", error);
+                alert("Hubo un error al intentar cargar tu informe.");
+            });
+    }
+
+    // Asegúrate de que tu botón llama a esta función:
+    // <button onclick="redirigirALookerStudio()">Ver mi Informe</button>
+</script>
